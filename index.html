@@ -80,17 +80,15 @@
             box-shadow: 0 25px 50px -12px rgba(44, 36, 27, 0.25);
         }
 
-        /* =========================================
-           SAYFA YAPISI (KLASİK KİTAP)
-           ========================================= */
+
         
         .page {
             position: absolute;
             top: 0;
-            left: 50%; /* Sağ yarıdan başlar */
-            width: 50%; /* 400px */
+            left: 50%; 
+            width: 50%; 
             height: 100%;
-            transform-origin: left center; /* Sol kenarından döner, sola katlanır */
+            transform-origin: left center; 
             transform-style: preserve-3d;
             transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1.000);
             will-change: transform;
@@ -113,7 +111,7 @@
             background-color: #fdfbf7;
         }
 
-        /* page-front = sağ sayfa (çevrilmeden önce görünen) */
+      
         .page-front {
             transform: rotateY(0deg);
             z-index: 2;
@@ -121,7 +119,7 @@
             box-shadow: inset -2px 0 5px rgba(0,0,0,0.03);
         }
 
-        /* page-back = sol sayfa (çevrilince görünen) */
+      
         .page-back {
             transform: rotateY(180deg);
             z-index: 1;
@@ -132,9 +130,7 @@
         .page.flipped .page-front { z-index: 1; }
         .page.flipped .page-back { z-index: 2; }
 
-        /* =========================================
-           KAPAK STİLLERİ
-           ========================================= */
+
         
         .cover-page .page-front {
             background: linear-gradient(135deg, #4a3f35 0%, #362d26 100%);
@@ -164,9 +160,6 @@
             text-align: center;
         }
 
-        /* =========================================
-           İÇERİK STİLLERİ
-           ========================================= */
         
         .photo-frame {
             width: 100%;
@@ -197,14 +190,12 @@
             pointer-events: none;
         }
         
-        /* Sağ sayfa numarası sağda */
+       
         .page-front .page-number { right: 20px; }
-        /* Sol sayfa numarası solda */
+       
         .page-back .page-number { left: 20px; }
 
-        /* =========================================
-           NAVİGASYON
-           ========================================= */
+
         
         .nav-btn {
             position: absolute;
@@ -238,9 +229,7 @@
             .nav-btn { display: none; }
         }
 
-        /* =========================================
-           KÖŞE KATLAMA
-           ========================================= */
+
         
         .page-curl {
             position: absolute;
@@ -298,9 +287,7 @@
     </footer>
 
     <script>
-        // =========================================
-        // KİTAP İÇERİĞİ
-        // =========================================
+
         const bookData = [
             {
                 type: "cover",
@@ -374,14 +361,11 @@
                 const back = document.createElement('div');
                 back.className = 'page-face page-back';
 
-                // =========================================
-                // KLASİK KİTAP YAPISI
-                // =========================================
+             
                 
                 if (data.type === 'cover') {
-                    /* 
-                       Kapak (Sayfa 1) - Sağ sayfa (page-front)
-                    */
+
+                    
                     front.innerHTML = `
                         <div class="absolute inset-0 opacity-20">
                             <img src="${data.image}" class="w-full h-full object-cover" alt="cover">
@@ -396,7 +380,7 @@
                         </div>
                     `;
                     
-                    // Kapak arka yüzü boş (sayfa 1'in arkası = sayfa 2'nin önü değil!)
+                    
                     back.innerHTML = `
                         <div class="h-full flex items-center justify-center p-6">
                             <p class="font-serif text-earth-300 italic text-sm">Ne kadar uzağa gittiğin önemli değil, hep benim en yakın arkadaşımsın.</p>
@@ -404,10 +388,8 @@
                     `;
                     
                 } else if (data.type === 'foreword') {
-                    /* 
-                       Ön Söz (Sayfa 2) - Sol sayfa (page-back)
-                       Bu sayfa, kapak çevrildiğinde görünür
-                    */
+
+                    
                     front.innerHTML = `
                         <div class="h-full flex items-center justify-center p-6">
                             <p class="font-serif text-earth-300 italic text-sm">Devamı diğer sayfada...</p>
@@ -427,9 +409,8 @@
                     `;
                     
                 } else if (data.type === 'back') {
-                    /* 
-                       Arka Kapak (Son sayfa)
-                    */
+
+                    
                     front.innerHTML = `
                         <div class="h-full flex flex-col items-center justify-center p-6 text-center">
                             <h2 class="font-serif text-2xl font-bold text-earth-800 mb-4">${data.title}</h2>
@@ -452,15 +433,11 @@
                     `;
                     
                 } else {
-                    /* 
-                       Normal İçerik Sayfası
-                       page-front (sağ sayfa) = FOTOĞRAF (tek sayfa no)
-                       page-back (sol sayfa) = METİN (çift sayfa no)
-                    */
+           
                     
                     const pageNum = index * 2 - 1; // 3, 5, 7...
                     
-                    // SAĞ SAYFA: FOTOĞRAF
+                   
                     front.innerHTML = `
                         <div class="h-full p-4 flex flex-col relative">
                             <div class="photo-frame flex-1 shadow-sm">
@@ -472,7 +449,7 @@
                         </div>
                     `;
                     
-                    // SOL SAYFA: METİN
+                   
                     back.innerHTML = `
                         <div class="h-full p-6 md:p-8 flex flex-col justify-center relative">
                             <h2 class="font-serif text-2xl md:text-3xl font-bold text-earth-800 mb-3 leading-tight">${data.title}</h2>
@@ -485,7 +462,7 @@
                     `;
                 }
 
-                // Tıklama: Sol yarı -> geri, Sağ yarı -> ileri
+                
                 page.addEventListener('click', (e) => {
                     const rect = page.getBoundingClientRect();
                     const x = e.clientX - rect.left;
@@ -502,9 +479,7 @@
             });
         }
 
-        // =========================================
-        // SAYFA ÇEVİRME
-        // =========================================
+
         
         function flipNext() {
             if (currentPage < totalPages - 1) {
@@ -537,9 +512,7 @@
             nextBtn.style.pointerEvents = currentPage === totalPages - 1 ? 'none' : 'auto';
         }
 
-        // =========================================
-        // KONTROLLER
-        // =========================================
+
         
         prevBtn.addEventListener('click', (e) => { e.stopPropagation(); flipPrev(); });
         nextBtn.addEventListener('click', (e) => { e.stopPropagation(); flipNext(); });
@@ -554,7 +527,7 @@
             }
         });
 
-        // Mobil Swipe
+      
         let touchStartX = 0;
         book.addEventListener('touchstart', e => {
             touchStartX = e.changedTouches[0].screenX;
@@ -568,9 +541,7 @@
             }
         }, {passive: true});
 
-        // =========================================
-        // BAŞLAT
-        // =========================================
+
         
         createBook();
         updateNav();
