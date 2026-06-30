@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sana Özel | Anılar Defteri</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'paper': '#fdfbf7',
+                        'ink': '#2c241b',
+                        'earth-100': '#f4f1ea',
+                        'earth-200': '#e6e0d4',
+                        'earth-300': '#d3c9b8',
+                        'earth-400': '#a89f91',
+                        'earth-500': '#8c7b6b',
+                        'earth-600': '#6b5b4e',
+                        'earth-700': '#4a3f35',
+                        'earth-800': '#362d26',
+                        'terracotta': '#c67b5c',
+                    },
+                    fontFamily: {
+                        'serif': ['"Playfair Display"', 'serif'],
+                        'sans': ['"Inter"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #e6e0d4;
+            background-image: radial-gradient(circle at 50% 50%, #f4f1ea 0%, #e6e0d4 100%);
+            overflow-x: hidden;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .book-scene {
+            perspective: 2000px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .book-wrapper {
+            position: relative;
+            width: 800px;
+            height: 560px;
+            transform-style: preserve-3d;
+            transition: transform 0.3s ease;
+        }
+
+        @media (max-width: 860px) {
+            .book-wrapper {
+                transform: scale(calc((100vw - 40px) / 800));
+                transform-origin: center center;
+            }
+        }
+
+        .book {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transform-style: preserve-3d;
+            box-shadow: 0 25px 50px -12px rgba(44, 36, 27, 0.25);
+        }
+
+        /* =========================================
+           SAYFA YAPISI (KLASİK KİTAP)
+           ========================================= */
+        
+        .page {
+            position: absolute;
+            top: 0;
+            left: 50%; /* Sağ yarıdan başlar */
+            width: 50%; /* 400px */
+            height: 100%;
+            transform-origin: left center; /* Sol kenarından döner, sola katlanır */
+            transform-style: preserve-3d;
+            transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1.000);
+            will-change: transform;
+            cursor: pointer;
+        }
+
+        .page.flipped {
+            transform: rotateY(-180deg);
+        }
+
+        .page-face {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+            overflow: hidden;
+            background-color: #fdfbf7;
+        }
+
+        /* page-front = sağ sayfa (çevrilmeden önce görünen) */
+        .page-front {
+            transform: rotateY(0deg);
+            z-index: 2;
+            border-radius: 0 4px 4px 0;
+            box-shadow: inset -2px 0 5px rgba(0,0,0,0.03);
+        }
+
+        /* page-back = sol sayfa (çevrilince görünen) */
+        .page-back {
+            transform: rotateY(180deg);
+            z-index: 1;
+            border-radius: 4px 0 0 4px;
+            box-shadow: inset 2px 0 5px rgba(0,0,0,0.03);
+        }
+
+        .page.flipped .page-front { z-index: 1; }
+        .page.flipped .page-back { z-index: 2; }
+
+        /* =========================================
+           KAPAK STİLLERİ
+           ========================================= */
+        
+        .cover-page .page-front {
+            background: linear-gradient(135deg, #4a3f35 0%, #362d26 100%);
+            color: #f4f1ea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        .cover-page .page-back {
+            background: #fdfbf7;
+        }
+
+        .back-cover .page-front {
+            background: #fdfbf7;
+        }
+
+        .back-cover .page-back {
+            background: linear-gradient(135deg, #4a3f35 0%, #362d26 100%);
+            color: #f4f1ea;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+        }
+
+        /* =========================================
+           İÇERİK STİLLERİ
+           ========================================= */
+        
+        .photo-frame {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .photo-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            transition: transform 0.5s ease;
+        }
+
+        .photo-frame:hover img {
+            transform: scale(1.03);
+        }
+
+        .page-number {
+            position: absolute;
+            bottom: 16px;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.7rem;
+            color: #a89f91;
+            letter-spacing: 0.05em;
+            pointer-events: none;
+        }
+        
+        /* Sağ sayfa numarası sağda */
+        .page-front .page-number { right: 20px; }
+        /* Sol sayfa numarası solda */
+        .page-back .page-number { left: 20px; }
+
+        /* =========================================
+           NAVİGASYON
+           ========================================= */
+        
+        .nav-btn {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 44px;
+            height: 44px;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(4px);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0,0,0,0.05);
+            z-index: 1000;
+            transition: all 0.2s ease;
+            color: #4a3f35;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-50%) scale(1.1);
+            background: #fff;
+        }
+
+        .nav-btn.prev { left: -60px; }
+        .nav-btn.next { right: -60px; }
+
+        @media (max-width: 860px) {
+            .nav-btn { display: none; }
+        }
+
+        /* =========================================
+           KÖŞE KATLAMA
+           ========================================= */
+        
+        .page-curl {
+            position: absolute;
+            bottom: 0;
+            right: 0;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, transparent 50%, rgba(0,0,0,0.08) 50%, rgba(255,255,255,0.9) 55%);
+            border-radius: 0 0 0 4px;
+            pointer-events: none;
+            opacity: 0.5;
+            transition: all 0.3s ease;
+        }
+
+        .page:hover .page-curl {
+            width: 45px;
+            height: 45px;
+            opacity: 0.8;
+        }
+
+        @keyframes bookEntrance {
+            from { opacity: 0; transform: rotateY(-15deg); }
+            to { opacity: 1; transform: rotateY(0deg); }
+        }
+        
+        .book-entrance {
+            animation: bookEntrance 1s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="font-sans text-ink selection:bg-terracotta selection:text-white">
+
+    <header class="mb-6 text-center">
+        <h1 class="font-serif text-3xl md:text-4xl font-bold text-earth-800 mb-1 tracking-tight">Kaan'a Özel</h1>
+        <p class="text-earth-500 text-xs tracking-[0.2em] uppercase font-medium">Bir Anılar Defteri</p>
+    </header>
+
+    <main class="book-scene">
+        <div class="book-wrapper book-entrance" id="bookWrapper">
+            
+            <button class="nav-btn prev" id="prevBtn" aria-label="Önceki Sayfa">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+            </button>
+            
+            <div class="book" id="book"></div>
+
+            <button class="nav-btn next" id="nextBtn" aria-label="Sonraki Sayfa">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+        </div>
+    </main>
+
+    <footer class="mt-8 text-center text-earth-400 text-xs tracking-wider">
+        <p>Meltem'den, sevgiyle hazırlandı ♥</p>
+    </footer>
+
+    <script>
+        // =========================================
+        // KİTAP İÇERİĞİ
+        // =========================================
+        const bookData = [
+            {
+                type: "cover",
+                title: "Kaan'a Özel",
+                subtitle: "Bir Anılar Defteri",
+                date: "Haziran 2026",
+                image: "https://i.ibb.co/MwcYvTX/photo-10-2026-06-30-13-13-21.jpg"
+            },
+            {
+                type: "foreword",
+                text: "Bu defterde en güzel anılarımızı toplamaya çalıştım, tabii ki hepsini sığdırabilmem imkansız. Ama umarım bu sayfalara her baktığında aklında bu anılar canlanır<3.",
+                author: "Sevgiyle..."
+            },
+            {
+                type: "content",
+                title: "Kimya Deneyleri",
+                text: "Kimya İDES'ine sadece ikimiz kalmıştık. Hümeyra hoca bir sürü deney yaptırmıştı ikimize de, deneyler eğlenceliydi tabii ki ama sen olmasan o kadar eğlenceli olacağını hiç sanmıyorum. Birlikte yapacağımız nice deneylere :).",
+                image: "https://i.ibb.co/60bfQgf4/photo-3-2026-06-30-13-13-21.jpg"
+            },
+            {
+                type: "content",
+                title: "İlk Sosyal Sorumluluk Projemiz",
+                text: "Arkadaşlarımızla bayağıdır konuşuyordur bu çöp toplama işini, sonunda yaptık. Ben fotoğraf çekiyorum ayağına neredeyse hiç çöp toplamamıştım lol. Ama yine o gün hakkında en net anım, senin full black kombinin ve güneş gözlüğün.",
+                image: "https://i.ibb.co/1GpzV5X7/photo-12-2026-06-30-13-13-22.jpg"
+            },
+            {
+                type: "content",
+                title: "İlk Ödülümüz!",
+                text: "Birlikte aldığımız ilk ödül, hatırlıyorsundur eminim nasıl şaşırdığımızı. Makinemizi çalıştıramamıştık bile ama yaptığımız duygu sömürüsü sayesinde bir plaket almıştık:). Biliyorum bundan önce de ortak birincilik belgelerimiz olmuştu fakat bu plaket daha özel hissettirdi. Birlikte bindiğimiz ilk uçak da bu yarışmaya gelmek içindi zaten. Artık uzakta olman da birlikte daha fazla ödüller alacağımız gerçeğini değiştirmiyor. ",
+                image: "https://i.ibb.co/Y7Mjkhn3/photo-1-2026-06-30-13-13-21.jpg"
+            },
+            {
+                type: "content",
+                title: "Dönem Yemeği",
+                text: "Ön yargılarımıza rağmen eğlenceli geçen bir geceydi. Hatırlarsın Uğur'un doğum gününü de bu gün kutlamıştık, sonra sahile gitmiştik. Bayağı yürümüştük o gün sahilde bir şeyler almak için lmao. Hepimiz yemeğe smart casual giyindiğimizi düşünerek gelmiştik ama sen hepimize gerçek smart casualın nasıl olduğunu göstermiştin. Biliyorum ki daha birlikte bir çok yemeğe gideceğiz. ",
+                image: "https://i.ibb.co/xtyBMSv8/photo-31-2026-06-30-13-13-22.jpg"
+                
+            },
+            {
+                type: "content",
+                title: "",
+                text: "Beni unutma demeyeceğim, zaten unutmayacağını biliyorum. Unutturmam da :) ",
+                image: "https://i.ibb.co/Zpj4DZXX/photo-27-2026-06-30-13-13-22.jpg"
+            },
+            {
+                type: "back",
+                title: "",
+                text: "Bu defter kapanabilir, sen taşınabilirsin, ama bizim arkadaşlığımız ve anılarımızın sonu gelemez. Her gün sana mesaj atacağımı biliyorsun zaten, I love you :3",
+                image: "https://cdn.corenexis.com/f/9QxDQiJ3XNT.jpg"
+            }
+        ];
+
+        const book = document.getElementById('book');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        let currentPage = 0;
+        const totalPages = bookData.length;
+
+        function createBook() {
+            book.innerHTML = '';
+            
+            bookData.forEach((data, index) => {
+                const page = document.createElement('div');
+                page.className = `page ${data.type === 'cover' ? 'cover-page' : ''} ${data.type === 'back' ? 'back-cover' : ''}`;
+                page.dataset.originalZ = totalPages - index;
+                page.style.zIndex = totalPages - index;
+
+                const front = document.createElement('div');
+                front.className = 'page-face page-front';
+                
+                const back = document.createElement('div');
+                back.className = 'page-face page-back';
+
+                // =========================================
+                // KLASİK KİTAP YAPISI
+                // =========================================
+                
+                if (data.type === 'cover') {
+                    /* 
+                       Kapak (Sayfa 1) - Sağ sayfa (page-front)
+                    */
+                    front.innerHTML = `
+                        <div class="absolute inset-0 opacity-20">
+                            <img src="${data.image}" class="w-full h-full object-cover" alt="cover">
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-br from-earth-800/95 to-earth-900/95"></div>
+                        <div class="relative z-10 p-8 flex flex-col items-center justify-center h-full">
+                            <div class="w-12 h-0.5 bg-terracotta mb-6 rounded-full"></div>
+                            <h1 class="font-serif text-4xl md:text-5xl font-bold mb-2 tracking-wide">${data.title}</h1>
+                            <p class="font-serif text-lg italic text-earth-300 mb-1">${data.subtitle}</p>
+                            <div class="w-12 h-0.5 bg-terracotta mt-6 rounded-full"></div>
+                            <p class="absolute bottom-8 text-earth-400 text-xs tracking-[0.2em] uppercase">${data.date}</p>
+                        </div>
+                    `;
+                    
+                    // Kapak arka yüzü boş (sayfa 1'in arkası = sayfa 2'nin önü değil!)
+                    back.innerHTML = `
+                        <div class="h-full flex items-center justify-center p-6">
+                            <p class="font-serif text-earth-300 italic text-sm">Ne kadar uzağa gittiğin önemli değil, hep benim en yakın arkadaşımsın.</p>
+                        </div>
+                    `;
+                    
+                } else if (data.type === 'foreword') {
+                    /* 
+                       Ön Söz (Sayfa 2) - Sol sayfa (page-back)
+                       Bu sayfa, kapak çevrildiğinde görünür
+                    */
+                    front.innerHTML = `
+                        <div class="h-full flex items-center justify-center p-6">
+                            <p class="font-serif text-earth-300 italic text-sm">Devamı diğer sayfada...</p>
+                        </div>
+                    `;
+                    
+                    back.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center p-8 text-center relative">
+                            <div class="w-8 h-px bg-earth-300 mb-8"></div>
+                            <p class="font-serif text-earth-600 italic text-base leading-relaxed mb-8">
+                                "${data.text}"
+                            </p>
+                            <div class="w-8 h-px bg-earth-300 mb-4"></div>
+                            <p class="text-earth-400 text-xs tracking-widest uppercase">${data.author}</p>
+                            <div class="page-number">2</div>
+                        </div>
+                    `;
+                    
+                } else if (data.type === 'back') {
+                    /* 
+                       Arka Kapak (Son sayfa)
+                    */
+                    front.innerHTML = `
+                        <div class="h-full flex flex-col items-center justify-center p-6 text-center">
+                            <h2 class="font-serif text-2xl font-bold text-earth-800 mb-4">${data.title}</h2>
+                            <div class="w-8 h-0.5 bg-terracotta mb-4 rounded-full"></div>
+                            <p class="text-earth-600 text-sm leading-relaxed max-w-[250px]">${data.text}</p>
+                            <div class="mt-6 text-terracotta text-2xl">♥</div>
+                            <div class="page-number">${(totalPages - 1) * 2 - 1}</div>
+                        </div>
+                    `;
+                    
+                    back.innerHTML = `
+                        <div class="absolute inset-0 opacity-20">
+                            <img src="${data.image}" class="w-full h-full object-cover" alt="back">
+                        </div>
+                        <div class="absolute inset-0 bg-gradient-to-br from-earth-800/95 to-earth-900/95"></div>
+                        <div class="relative z-10 flex flex-col items-center justify-center h-full">
+                            <p class="text-earth-300 font-serif italic text-sm">Sonsuza dek...</p>
+                        </div>
+                        <div class="page-number">${(totalPages - 1) * 2}</div>
+                    `;
+                    
+                } else {
+                    /* 
+                       Normal İçerik Sayfası
+                       page-front (sağ sayfa) = FOTOĞRAF (tek sayfa no)
+                       page-back (sol sayfa) = METİN (çift sayfa no)
+                    */
+                    
+                    const pageNum = index * 2 - 1; // 3, 5, 7...
+                    
+                    // SAĞ SAYFA: FOTOĞRAF
+                    front.innerHTML = `
+                        <div class="h-full p-4 flex flex-col relative">
+                            <div class="photo-frame flex-1 shadow-sm">
+                                <img src="${data.image}" alt="${data.title}">
+                                <div class="absolute inset-0 ring-1 ring-inset ring-black/5 rounded-[2px] pointer-events-none"></div>
+                            </div>
+                            <div class="page-number">${pageNum}</div>
+                            <div class="page-curl"></div>
+                        </div>
+                    `;
+                    
+                    // SOL SAYFA: METİN
+                    back.innerHTML = `
+                        <div class="h-full p-6 md:p-8 flex flex-col justify-center relative">
+                            <h2 class="font-serif text-2xl md:text-3xl font-bold text-earth-800 mb-3 leading-tight">${data.title}</h2>
+                            <div class="w-10 h-0.5 bg-terracotta mb-5 rounded-full"></div>
+                            <p class="text-earth-600 leading-relaxed text-sm md:text-base text-justify" style="hyphens: auto;">
+                                ${data.text}
+                            </p>
+                            <div class="page-number">${pageNum - 1}</div>
+                        </div>
+                    `;
+                }
+
+                // Tıklama: Sol yarı -> geri, Sağ yarı -> ileri
+                page.addEventListener('click', (e) => {
+                    const rect = page.getBoundingClientRect();
+                    const x = e.clientX - rect.left;
+                    if (x < rect.width / 2) {
+                        flipPrev();
+                    } else {
+                        flipNext();
+                    }
+                });
+
+                page.appendChild(front);
+                page.appendChild(back);
+                book.appendChild(page);
+            });
+        }
+
+        // =========================================
+        // SAYFA ÇEVİRME
+        // =========================================
+        
+        function flipNext() {
+            if (currentPage < totalPages - 1) {
+                const page = book.children[currentPage];
+                if (page) {
+                    page.classList.add('flipped');
+                    page.style.zIndex = currentPage;
+                    currentPage++;
+                    updateNav();
+                }
+            }
+        }
+
+        function flipPrev() {
+            if (currentPage > 0) {
+                currentPage--;
+                const page = book.children[currentPage];
+                if (page) {
+                    page.classList.remove('flipped');
+                    page.style.zIndex = page.dataset.originalZ;
+                    updateNav();
+                }
+            }
+        }
+
+        function updateNav() {
+            prevBtn.style.opacity = currentPage === 0 ? '0.3' : '1';
+            prevBtn.style.pointerEvents = currentPage === 0 ? 'none' : 'auto';
+            nextBtn.style.opacity = currentPage === totalPages - 1 ? '0.3' : '1';
+            nextBtn.style.pointerEvents = currentPage === totalPages - 1 ? 'none' : 'auto';
+        }
+
+        // =========================================
+        // KONTROLLER
+        // =========================================
+        
+        prevBtn.addEventListener('click', (e) => { e.stopPropagation(); flipPrev(); });
+        nextBtn.addEventListener('click', (e) => { e.stopPropagation(); flipNext(); });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') {
+                e.preventDefault();
+                flipNext();
+            } else if (e.key === 'ArrowLeft') {
+                e.preventDefault();
+                flipPrev();
+            }
+        });
+
+        // Mobil Swipe
+        let touchStartX = 0;
+        book.addEventListener('touchstart', e => {
+            touchStartX = e.changedTouches[0].screenX;
+        }, {passive: true});
+
+        book.addEventListener('touchend', e => {
+            const touchEndX = e.changedTouches[0].screenX;
+            const diff = touchEndX - touchStartX;
+            if (Math.abs(diff) > 50) {
+                diff < 0 ? flipNext() : flipPrev();
+            }
+        }, {passive: true});
+
+        // =========================================
+        // BAŞLAT
+        // =========================================
+        
+        createBook();
+        updateNav();
+    </script>
+</body>
+</html>
